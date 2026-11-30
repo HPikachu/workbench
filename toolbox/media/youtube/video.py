@@ -235,7 +235,7 @@ class YoutubeDownloader(object):
         options["verbose"] = verbose
 
         options.update({
-            "format": "bestvideo+bestaudio/best",
+            "format": "bestvideo[height<=1080]+bestaudio/best[height<=1080]",
             "merge_output_format": "mp4",
             "noplaylist": True,
         })

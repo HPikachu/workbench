@@ -1,6 +1,19 @@
 # workbench
 个人自用工作台
 
+## X 视频下载
+
+传入 X 帖子链接即可下载其中的视频。默认从 Firefox 读取登录 Cookie，并将视频保存到指定目录：
+
+```python
+from toolbox.media import XDownloader
+
+downloader = XDownloader(output_dir="downloads")
+downloader.download("https://x.com/XPYfstsuH4ZR7y3/status/2126968836037775420")
+```
+
+也可以通过 `browser` 参数指定其他已登录 X 的浏览器，例如 `XDownloader("downloads", browser="chrome")`。
+
 ## YouTube 视频和字幕
 
 默认保存视频和独立的 VTT 字幕文件，例如 `视频标题.mp4` 和 `视频标题.zh-Hans.vtt`。字幕优先下载 VTT，保留原始字幕内容，不再转换为 SRT；默认不烧进画面或内嵌字幕轨道。
