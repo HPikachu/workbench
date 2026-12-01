@@ -7,7 +7,6 @@ import html
 import re
 from typing import Iterable
 
-
 _TIMING_RE = re.compile(
     r"^\s*(?P<start>(?:\d+:)?\d{2}:\d{2}\.\d{3})\s+-->\s+"
     r"(?P<end>(?:\d+:)?\d{2}:\d{2}\.\d{3})(?:\s+.*)?$"
@@ -255,14 +254,26 @@ def build_bilingual_ass(original_vtt: str | None, chinese_vtt: str) -> str:
         "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        # Keep the original-language style unchanged.
         "Style: Bilingual,Arial Unicode MS,84,&H00FFFFFF,&H00FFFFFF,&H80000000,&H80000000,0,0,0,0,100,100,0,0,3,2,0,2,50,50,45,1",
+        # Chinese: slightly negative spacing makes adjacent opaque glyph boxes
+        # overlap, while the lower alpha value makes the background darker.
+        "Style: Chinese,Arial Unicode MS,84,&H00FFFFFF,&H00FFFFFF,&H80000000,&H30000000,0,0,0,0,100,100,-2,0,3,2,0,2,50,50,45,1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     for start, end, original_text, chinese_text in pairs:
         style = _font_style(original_text, chinese_text)
-        text = f"{style}{_ass_escape(original_text)}\\N{_ass_escape(chinese_text)}" if original_text else f"{style}{_ass_escape(chinese_text)}"
+        # Switch styles only after the line break, so Japanese/original text
+        # retains the exact previous appearance.
+        if original_text:
+            text = (
+                f"{style}{_ass_escape(original_text)}"
+                f"\\N{{\\rChinese}}{style}{_ass_escape(chinese_text)}"
+            )
+        else:
+            text = f"{{\\rChinese}}{style}{_ass_escape(chinese_text)}"
         output.append(
             f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Bilingual,,0,0,0,,{text}"
         )
